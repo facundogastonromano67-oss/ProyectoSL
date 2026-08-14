@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#050914">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg">
+  <link rel="stylesheet" href="./src/styles.css?v=19">
+  <link rel="stylesheet" href="./src/updates.css?v=19">
+  <title>SYSTEM // FACU</title>
+</head>
+<body>
+  <div id="app"><div class="boot-fallback">Iniciando SYSTEM…</div></div>
+  <script type="module">
+    (async()=>{
+      const migrationKey='facu-sw-migration-v14';
+      if('serviceWorker' in navigator&&location.protocol.startsWith('http')&&!localStorage.getItem(migrationKey)){
+        localStorage.setItem(migrationKey,'1');
+        const registrations=await navigator.serviceWorker.getRegistrations();
+        await Promise.all(registrations.map(registration=>registration.unregister()));
+        if('caches' in window){const names=await caches.keys();await Promise.all(names.map(name=>caches.delete(name)));}
+        location.reload();
+      }else{
+        await import('./src/main.js?v=19');
+      }
+    })().catch(error=>{
+      console.error('No se pudo iniciar SYSTEM',error);
+      document.querySelector('#app').innerHTML='<div class="boot-fallback">No se pudo iniciar SYSTEM. Recargá la página.</div>';
+    });
+  </script>
+</body>
+</html>
