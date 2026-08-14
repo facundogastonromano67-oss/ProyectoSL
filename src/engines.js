@@ -115,12 +115,23 @@ export function transactXp(xp, ledger = [], transaction = {}) {
   return { xp: nextXp, ledger: entries, delta, applied: true };
 }
 
+export function reconcileXpAward(xp, ledger = [], transaction = {}) {
+  const entries=Array.isArray(ledger)?ledger.map(entry=>({...entry})):[];
+  const currentXp=Math.max(0,Number(xp)||0),desired=Math.max(0,Number(transaction.amount)||0);
+  let existing=entries.find(entry=>entry.key===transaction.key);
+  const activeAmount=existing&&!existing.reversedAt?Math.max(0,Number(existing.amount)||0):0;
+  const nextXp=Math.max(0,currentXp+desired-activeAmount),delta=nextXp-currentXp,at=transaction.at||Date.now();
+  if(!existing&&desired){existing={key:transaction.key,amount:desired,at,label:transaction.label||'Experiencia',type:transaction.type||'reward',dateKey:transaction.dateKey||'',reversedAt:null};entries.unshift(existing);}
+  else if(existing){existing.amount=desired;existing.at=at;existing.label=transaction.label||existing.label;existing.type=transaction.type||existing.type;existing.dateKey=transaction.dateKey||existing.dateKey;existing.reversedAt=desired?null:at;}
+  return{xp:nextXp,ledger:entries,delta,applied:Boolean(delta),amount:desired};
+}
+
 export function calculateHardcorePenalty(state, dateKey = state?.daily?.dateKey) {
   if (!dateKey || state?.plan?.mode !== 'hardcore' || state?.plan?.status !== 'active') return { dateKey, total: 0, items: [] };
   if (state.plan?.penaltyHistory?.some(report => report.dateKey === dateKey)) return { dateKey, total: 0, items: [], alreadySettled: true };
   const items = [];
-  (state.missions || []).filter(mission => mission.dateKey === dateKey && mission.status !== 'done').forEach(mission => items.push({ type: 'mission', id: mission.id, label: mission.title, amount: -Math.max(25, Math.round((Number(mission.xp) || 60) * .5)) }));
-  (state.habits || []).filter(habit => habit.catalogId !== 'daily-training' && !habit.done).forEach(habit => items.push({ type: 'habit', id: habit.id, label: habit.name, amount: -15 }));
+  (state.missions || []).filter(mission => mission.dateKey === dateKey && mission.status !== 'done').forEach(mission => {const base=Math.max(25,Math.round((Number(mission.xp)||60)*.5)),amount=mission.status==='partial'?Math.max(12,Math.round(base*.5)):base;items.push({type:'mission',id:mission.id,label:mission.title,amount:-amount});});
+  (state.habits || []).filter(habit => habit.catalogId !== 'daily-training' && !habit.done).forEach(habit => items.push({ type: 'habit', id: habit.id, label: habit.name, amount: habit.status==='partial'?-8:-15 }));
   const activityDay = state.training?.weeklyPlan?.find(day => day.day === state.daily?.dayName);
   const gymDone = activityDay
     ? !activityDay.enabled || (state.training?.history || []).some(entry => entry.dateKey === dateKey && entry.day === activityDay.day)
@@ -273,14 +284,14 @@ export function generateDailyHabits(state, date = new Date()) {
   const selectedIds = new Set(Array.isArray(state.onboardingAnswers?.dailyHabits) ? state.onboardingAnswers.dailyHabits : []);
   const generated = catalogIds.map(id => catalogById(habitCatalog, id)).filter(Boolean).map(item => ({
     id: `daily-${dateKey}-${item.id}`, catalogId: item.id, category: item.category, emoji: item.emoji,
-    name: item.name, target: item.target, baseline: habitAnchors.has(item.id) && selectedIds.has(item.id) ? 'Base diaria' : selectedIds.has(item.id) ? 'Rotación semanal' : `Sistema · ${scheduledDay?.stage || stageForDay(state.g30?.day || 1)}`, active: true, done: false, custom: false, daily: true, dateKey,
+    name: item.name, target: item.target, baseline: habitAnchors.has(item.id) && selectedIds.has(item.id) ? 'Base diaria' : selectedIds.has(item.id) ? 'Rotación semanal' : `Sistema · ${scheduledDay?.stage || stageForDay(state.g30?.day || 1)}`, active: true, done: false, status:'open', custom: false, daily: true, dateKey,
   }));
   const training = trainingForDate(state, date);
   if (training) generated.push({
     id: `daily-${dateKey}-training`, catalogId: 'daily-training', category: 'Entrenamiento', emoji: '🏋️',
-    name: training.enabled?'Completar rutina de entrenamiento':'Completar deporte programado', target: training.enabled&&training.sport?`${training.title} + ${training.sport.name}`:training.enabled?training.title:training.sport.name, baseline: 'Actividad programada', active: true, done: false, custom: false, daily: true, dateKey,
+    name: training.enabled?'Completar rutina de entrenamiento':'Completar deporte programado', target: training.enabled&&training.sport?`${training.title} + ${training.sport.name}`:training.enabled?training.title:training.sport.name, baseline: 'Actividad programada', active: true, done: false, status:'open', custom: false, daily: true, dateKey,
   });
-  const custom = (state.habits || []).filter(habit => habit.custom).map(habit => ({ ...habit, done: false, daily: false, dateKey }));
+  const custom = (state.habits || []).filter(habit => habit.custom).map(habit => ({ ...habit, done: false, status:'open', daily: false, dateKey }));
   return [...generated, ...custom];
 }
 
@@ -318,11 +329,11 @@ export function createArenaBattle(state, mode = 'system', roll = .5) {
     id: `battle-${Date.now()}`, mode, status: 'active', round: 1,
     playerHp: 100, enemyHp: 100, enemyPower,
     enemyName: rivalNames[Math.min(rivalNames.length - 1, Math.floor(roll * rivalNames.length))],
-    boosts: arenaBoosts.map(boost => ({ ...boost, unlocked: true, used: false })),
+    boosts: arenaBoosts.map((boost,index) => ({ ...boost, unlocked: false, used: false, gameIndex:index })),
     skillUses:Object.fromEntries(activeSkills.map(skill=>[skill.id,skill.power>=16?1:2])),
     turnLimit:8,
     selectedBoost: null,
-    log: [`La simulación comenzó contra ${rivalNames[Math.min(rivalNames.length - 1, Math.floor(roll * rivalNames.length))]}.`],
+    log: [`El portal se cerró. ${rivalNames[Math.min(rivalNames.length - 1, Math.floor(roll * rivalNames.length))]} aceptó el combate.`, 'Superá los desafíos para desbloquear boosts de un solo uso.'],
   };
 }
 

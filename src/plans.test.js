@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { assessmentQuestions } from './assessment.js';
-import { advanceAttributeProgress, attributeForActivity, attributeXpRequirement, buildHabitSchedule, buildIntellectAssessment, buildNutritionWeek, buildShoppingList, buildTrainingDay, buildTrainingPlan, calculateFoodNutrition, calculateHardcorePenalty, calculateMealNutrition, calculateNutritionTargets, calibratedInitialLevel, createArenaBattle, createDailyAssignment, createWorkoutExercise, effortProgression, exerciseRestSeconds, formatMealIngredients, generateDailyHabits, generateDailyMissions, localDateKey, repetitionProgression, resolveArenaTurn, scoreInitialAttributes, scoreIntellectAssessment, sportScheduleFromAnswers, transactXp } from './engines.js';
+import { advanceAttributeProgress, attributeForActivity, attributeXpRequirement, buildHabitSchedule, buildIntellectAssessment, buildNutritionWeek, buildShoppingList, buildTrainingDay, buildTrainingPlan, calculateFoodNutrition, calculateHardcorePenalty, calculateMealNutrition, calculateNutritionTargets, calibratedInitialLevel, createArenaBattle, createDailyAssignment, createWorkoutExercise, effortProgression, exerciseRestSeconds, formatMealIngredients, generateDailyHabits, generateDailyMissions, localDateKey, reconcileXpAward, repetitionProgression, resolveArenaTurn, scoreInitialAttributes, scoreIntellectAssessment, sportScheduleFromAnswers, transactXp } from './engines.js';
 import { exerciseCatalog, foodCatalog, habitCatalog, mealPresetCatalog } from './catalogs.js';
 import { intellectRoutes } from './data.js';
 
@@ -249,7 +249,7 @@ describe('Arena por rondas', () => {
     expect(createArenaBattle(state, 'dungeon')).toBe(null);
   });
 
-  it('limita movimientos fuertes a un uso y entrega boosts tácticos', () => {
+  it('limita movimientos fuertes a un uso y exige ganar los boosts tácticos', () => {
     const skill = { id: 99, name: 'Impacto máximo', power: 18 };
     const battle = createArenaBattle({ arena: { rating: 1000, deck: [99], skills: [skill] } }, 'system', .2);
     const first = resolveArenaTurn(battle, skill, null, 0);
@@ -257,6 +257,24 @@ describe('Arena por rondas', () => {
     const repeated = resolveArenaTurn(first, skill, null, 0);
     expect(repeated.enemyHp).toBe(first.enemyHp);
     expect(repeated.log[0]).toContain('no tiene usos');
-    expect(battle.boosts.every(boost => boost.unlocked && !boost.used)).toBe(true);
+    expect(battle.boosts.every(boost => !boost.unlocked && !boost.used)).toBe(true);
+    const lockedAttempt = resolveArenaTurn(battle, { id: 5, name: 'Golpe', power: 10 }, 'fury', 0);
+    expect(lockedAttempt.boosts[0].used).toBe(false);
+  });
+});
+
+describe('estados diarios y XP reconciliable', () => {
+  it('permite pasar de parcial a completa sin duplicar la recompensa', () => {
+    let xp = 0, ledger = [];
+    const partial = reconcileXpAward(xp, ledger, { key: 'mission-1', amount: 40, label: 'Misión' });
+    xp = partial.xp; ledger = partial.ledger;
+    const complete = reconcileXpAward(xp, ledger, { key: 'mission-1', amount: 80, label: 'Misión' });
+    xp = complete.xp; ledger = complete.ledger;
+    const repeated = reconcileXpAward(xp, ledger, { key: 'mission-1', amount: 80, label: 'Misión' });
+    const missed = reconcileXpAward(repeated.xp, repeated.ledger, { key: 'mission-1', amount: 0, label: 'Misión' });
+    expect(partial.delta).toBe(40);
+    expect(complete.delta).toBe(40);
+    expect(repeated.delta).toBe(0);
+    expect(missed).toMatchObject({ xp: 0, delta: -80 });
   });
 });

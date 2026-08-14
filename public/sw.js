@@ -1,4 +1,4 @@
-const CACHE = 'facu-owner-v29-academy-usability';
+const CACHE = 'facu-owner-v30-swipe-portal';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', event => {

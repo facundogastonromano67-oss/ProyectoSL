@@ -1,9 +1,9 @@
-import { attributes, combatSkills } from './data.js?v=25';
-import { attributeProgress, buildHabitSchedule, buildNutritionWeek, buildTrainingDay, buildTrainingPlan, calculateHardcorePenalty, calculateNutritionTargets, createDailyAssignment, effortProgression, generateDailyHabits, localDateKey, repetitionProgression, stageForDay, transactXp } from './engines.js?v=25';
-import { catalogById, exerciseCatalog, mealPresetCatalog } from './catalogs.js?v=25';
+import { attributes, combatSkills } from './data.js?v=26';
+import { attributeProgress, buildHabitSchedule, buildNutritionWeek, buildTrainingDay, buildTrainingPlan, calculateHardcorePenalty, calculateNutritionTargets, createDailyAssignment, effortProgression, generateDailyHabits, localDateKey, repetitionProgression, stageForDay, transactXp } from './engines.js?v=26';
+import { catalogById, exerciseCatalog, mealPresetCatalog } from './catalogs.js?v=26';
 
 const KEY = 'facu-owner-v1';
-const VERSION = 19;
+const VERSION = 20;
 const defaultAnswers = {
   sex: 'male', activity: 'light', goal: 'performance', routineType: 'full-body',
   planMode: 'normal',
@@ -70,7 +70,7 @@ export const initialState = () => {
     arena: { rating: 1000, wins: 0, losses: 0, deck: [1, 2, 3, 4, 5], skills: combatSkills, history: [], battle: null, selectedMode: null, guild: { name: '', emblem: '◆', createdAt: 0 } },
     history: [],
     daily: { dateKey: '', dayName: '', assignedAt: 0, welcomeSeenDate: '', noticeSeenDate: '', recalibrations: 0, hasTraining: false, trainingTitle: '', closedDate: '', reflection: '' },
-    ui: { route: 'general', more: 'g30', theme: 'system', xpFeedback: null, attributeXpFeedback: null, arenaOverlay: false },
+    ui: { route: 'general', more: 'g30', theme: 'system', xpFeedback: null, attributeXpFeedback: null, arenaOverlay: false, arenaStage:'portal' },
   };
   state.plan.habitSchedule = buildHabitSchedule(state);
   state.plan.habitScheduleStage = stageForDay(state.g30.day);
@@ -169,6 +169,11 @@ export function migrateState(saved) {
     merged.daily={...merged.daily,dateKey:assignment.dateKey,dayName:assignment.dayName,assignedAt:Date.now(),welcomeSeenDate:'',noticeSeenDate:'',hasTraining:assignment.hasTraining,trainingTitle:assignment.trainingTitle};
   }
   if(oldVersion<17) merged.arena.battle=null;
+  if(oldVersion<20){
+    merged.missions.forEach(mission=>{mission.status=mission.status==='done'?'done':mission.status==='partial'?'partial':['missed','na'].includes(mission.status)?'missed':'open';});
+    merged.habits.forEach(habit=>{habit.status=habit.done?'done':habit.status==='partial'?'partial':habit.status==='missed'?'missed':'open';habit.done=habit.status==='done';});
+    merged.arena.battle=null;merged.arena.selectedMode=null;merged.ui.arenaStage='portal';
+  }
   delete merged.checkin;
   if (!Array.isArray(merged.plan.habitSchedule) || merged.plan.habitSchedule.length !== 7) {
     merged.plan.habitSchedule = buildHabitSchedule(merged);
