@@ -1,6 +1,6 @@
-import { attributes, combatSkills } from './data.js?v=21';
-import { attributeProgress, buildHabitSchedule, buildNutritionWeek, buildTrainingDay, buildTrainingPlan, calculateHardcorePenalty, calculateNutritionTargets, createDailyAssignment, effortProgression, generateDailyHabits, localDateKey, repetitionProgression, stageForDay, transactXp } from './engines.js?v=21';
-import { catalogById, exerciseCatalog, mealPresetCatalog } from './catalogs.js?v=21';
+import { attributes, combatSkills } from './data.js?v=22';
+import { attributeProgress, buildHabitSchedule, buildNutritionWeek, buildTrainingDay, buildTrainingPlan, calculateHardcorePenalty, calculateNutritionTargets, createDailyAssignment, effortProgression, generateDailyHabits, localDateKey, repetitionProgression, stageForDay, transactXp } from './engines.js?v=22';
+import { catalogById, exerciseCatalog, mealPresetCatalog } from './catalogs.js?v=22';
 
 const KEY = 'facu-owner-v1';
 const VERSION = 19;

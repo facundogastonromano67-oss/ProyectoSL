@@ -1,9 +1,11 @@
-import { getState, setState, reset, exportBackup, importBackup } from './store.js?v=21';
-import { academy, academyConcepts, academyImageLibraries, avatarPresets, characterEvidenceQuestions, intellectMemoryStimulus, intellectRoutes, sportCatalog } from './data.js?v=21';
-import { assessmentQuestions, answersFromForm, assessmentIsComplete, validateAssessment } from './assessment.js?v=21';
-import { advanceAttributeProgress, attributeForActivity, attributeProgress, buildHabitSchedule, buildIntellectAssessment, buildNutritionWeek, buildShoppingList, buildTrainingDay, buildTrainingPlan, calculateFoodNutrition, calculateMealNutrition, calculateNutritionTargets, createArenaBattle, createDailyAssignment, createWorkoutExercise, effortProgression, exerciseRestSeconds, formatMealIngredients, generateDailyHabits, generateMissions, levelFromXp, rank, repetitionProgression, resolveArenaTurn, scoreAssessment, scoreInitialAttributes, scoreIntellectAssessment, stageForDay, transactXp, weeklySummary } from './engines.js?v=21';
-import { catalogById, exerciseCatalog, foodCatalog, groupedOptions, habitCatalog, mealPresetCatalog, mealPresetsForSlot } from './catalogs.js?v=21';
-import homeHeroUrl from './assets/images/g30-home-hero-v1.png';
+import { getState, setState, reset, exportBackup, importBackup } from './store.js?v=22';
+import { academy, academyConcepts, academyImageLibraries, avatarPresets, characterEvidenceQuestions, intellectMemoryStimulus, intellectRoutes, sportCatalog } from './data.js?v=22';
+import { assessmentQuestions, answersFromForm, assessmentIsComplete, validateAssessment } from './assessment.js?v=22';
+import { advanceAttributeProgress, attributeForActivity, attributeProgress, buildHabitSchedule, buildIntellectAssessment, buildNutritionWeek, buildShoppingList, buildTrainingDay, buildTrainingPlan, calculateFoodNutrition, calculateMealNutrition, calculateNutritionTargets, createArenaBattle, createDailyAssignment, createWorkoutExercise, effortProgression, exerciseRestSeconds, formatMealIngredients, generateDailyHabits, generateMissions, levelFromXp, rank, repetitionProgression, resolveArenaTurn, scoreAssessment, scoreInitialAttributes, scoreIntellectAssessment, stageForDay, transactXp, weeklySummary } from './engines.js?v=22';
+import { catalogById, exerciseCatalog, foodCatalog, groupedOptions, habitCatalog, mealPresetCatalog, mealPresetsForSlot } from './catalogs.js?v=22';
+
+// Compatible both with Vite builds and repositories served directly by GitHub Pages.
+const homeHeroUrl = new URL('./assets/images/g30-home-hero-v1.png', import.meta.url).href;
 
 const app = () => document.querySelector('#app');
 const emojiIcons={
