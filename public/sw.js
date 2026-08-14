@@ -1,4 +1,4 @@
-const CACHE = 'facu-owner-v30-swipe-portal';
+const CACHE = 'facu-owner-v31-project-g30-awakening';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', event => {

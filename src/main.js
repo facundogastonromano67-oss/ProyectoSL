@@ -1,5 +1,5 @@
-import { render } from './views.js?v=26';
-import { ensureDailyRollover } from './store.js?v=26';
+import { render } from './views.js?v=27';
+import { ensureDailyRollover } from './store.js?v=27';
 
 const root = document.querySelector('#app');
 
