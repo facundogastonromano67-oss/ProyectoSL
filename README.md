@@ -2,6 +2,10 @@
 
 Aplicación personal offline-first para progreso RPG, G30, tareas, hábitos, entrenamiento, nutrición, Academia, habilidades reales y Arena PvE.
 
+## Versión visual Solo2 (V20)
+
+La interfaz activa usa directamente el sistema visual de `sololeveling2`: encabezado, navegación inferior, portada, colores, jerarquía y división de tarjetas. Debajo conserva el motor completo de G30 (`engines.js`), el estado persistente (`store.js`) y todos los flujos de evaluación, planes, XP, entrenamiento, nutrición, Academia, perfil, tienda y Arena.
+
 ## Inicio
 
 ```bash
