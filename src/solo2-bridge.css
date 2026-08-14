@@ -30,7 +30,10 @@ main{position:relative;z-index:1;width:min(1080px,calc(100% - 36px));margin:auto
 .solo-attributes button:nth-child(3) em{background:linear-gradient(90deg,#2ca96a,var(--green))}
 .solo-attributes button:nth-child(4) em{background:linear-gradient(90deg,#db4d55,var(--red))}
 .home-recalibrate{display:block;margin:10px 0 30px auto}
-.habit-card .check{font-size:16px}
+.habit-card .check{width:52px;height:auto;min-height:68px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:0!important;background:transparent!important;overflow:visible}
+.habit-card .habit-symbol{display:grid;place-items:center;width:42px;height:42px;border:2px solid #235d91;border-radius:11px;background:#071326;font-size:22px!important;line-height:1;filter:drop-shadow(0 3px 6px #0008)}
+.habit-card.done .habit-symbol{border-color:var(--green);background:rgba(73,217,138,.13);color:var(--green)!important}
+.habit-card .habit-xp-label{color:#efd782!important;font:800 11px/1 Rajdhani,sans-serif;white-space:nowrap}
 .habit-card.done{border-color:rgba(73,217,138,.25)}
 .habit-card .edit{position:static;align-self:center;width:auto;padding:7px;border:1px solid rgba(255,255,255,.08);border-radius:7px;font-size:7px}
 .quick-grid{grid-template-columns:repeat(3,1fr);margin:12px 0 24px}
