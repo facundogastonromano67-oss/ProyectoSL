@@ -6,10 +6,10 @@
   <meta name="theme-color" content="#050914">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg">
-  <link rel="stylesheet" href="./src/styles.css?v=24">
-  <link rel="stylesheet" href="./src/updates.css?v=24">
-  <link rel="stylesheet" href="./src/sololeveling2.css?v=24">
-  <link rel="stylesheet" href="./src/solo2-bridge.css?v=24">
+  <link rel="stylesheet" href="./src/styles.css?v=25">
+  <link rel="stylesheet" href="./src/updates.css?v=25">
+  <link rel="stylesheet" href="./src/sololeveling2.css?v=25">
+  <link rel="stylesheet" href="./src/solo2-bridge.css?v=25">
   <title>SYSTEM // FACU</title>
 </head>
 <body>
@@ -24,7 +24,7 @@
         if('caches' in window){const names=await caches.keys();await Promise.all(names.map(name=>caches.delete(name)));}
         location.reload();
       }else{
-        await import('./src/main.js?v=24');
+        await import('./src/main.js?v=25');
       }
     })().catch(error=>{
       console.error('No se pudo iniciar SYSTEM',error);

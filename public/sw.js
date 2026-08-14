@@ -1,4 +1,4 @@
-const CACHE = 'facu-owner-v28-habit-structure';
+const CACHE = 'facu-owner-v29-academy-usability';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', event => {
