@@ -1,9 +1,9 @@
-import { attributes, combatSkills } from './data.js?v=28';
-import { attributeProgress, buildHabitSchedule, buildNutritionWeek, buildTrainingDay, buildTrainingPlan, calculateHardcorePenalty, calculateNutritionTargets, createDailyAssignment, effortProgression, generateDailyHabits, localDateKey, repetitionProgression, stageForDay, transactXp } from './engines.js?v=28';
-import { catalogById, exerciseCatalog, mealPresetCatalog } from './catalogs.js?v=28';
+import { attributes, combatSkills } from './data.js?v=29';
+import { attributeProgress, buildHabitSchedule, buildNutritionWeek, buildTrainingDay, buildTrainingPlan, calculateHardcorePenalty, calculateNutritionTargets, createDailyAssignment, effortProgression, generateDailyHabits, localDateKey, repetitionProgression, stageForDay, transactXp } from './engines.js?v=29';
+import { catalogById, exerciseCatalog, mealPresetCatalog } from './catalogs.js?v=29';
 
 const KEY = 'facu-owner-v1';
-const VERSION = 21;
+const VERSION = 22;
 const defaultAnswers = {
   sex: 'male', activity: 'light', goal: 'performance', routineType: 'full-body',
   planMode: 'normal',
@@ -70,7 +70,7 @@ export const initialState = () => {
     arena: { rating: 1000, wins: 0, losses: 0, deck: [1, 2, 3, 4], skills: combatSkills, history: [], battle: null, selectedMode: null, guild: { name: '', emblem: '◆', createdAt: 0 } },
     history: [],
     daily: { dateKey: '', dayName: '', assignedAt: 0, welcomeSeenDate: '', noticeSeenDate: '', recalibrations: 0, hasTraining: false, trainingTitle: '', closedDate: '', reflection: '' },
-    ui: { route: 'general', more: 'g30', theme: 'system', xpFeedback: null, attributeXpFeedback: null, arenaOverlay: false, arenaStage:'portal' },
+    ui: { route: 'general', more: 'g30', theme: 'system', textSize:'normal', xpFeedback: null, attributeXpFeedback: null, arenaOverlay: false, arenaStage:'portal' },
   };
   state.plan.habitSchedule = buildHabitSchedule(state);
   state.plan.habitScheduleStage = stageForDay(state.g30.day);

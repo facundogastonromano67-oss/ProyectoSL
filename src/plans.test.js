@@ -48,6 +48,16 @@ describe('Academia ampliada', () => {
     const wordCount = text => String(text).trim().split(/\s+/).filter(Boolean).length;
     expect(academyConcepts.length).toBeGreaterThan(10);
     expect(academyConcepts.every(concept => wordCount(concept.body) >= 200)).toBe(true);
+    expect(new Set(academyConcepts.map(concept => concept.body)).size).toBe(academyConcepts.length);
+  });
+
+  it('enseña el vocabulario real de una rutina y el origen de Heavy Duty', () => {
+    const routine = academyConcepts.find(concept => concept.title === 'Cómo leer una rutina')?.body || '';
+    const heavyDuty = academyConcepts.find(concept => concept.title === 'Heavy Duty sin mitos')?.body || '';
+    for (const term of ['rir', 'rpe', 'drop set', 'top set', 'serie de aproximación']) expect(routine.toLowerCase()).toContain(term);
+    expect(heavyDuty).toContain('Mike Mentzer');
+    expect(heavyDuty).toContain('Arthur Jones');
+    expect(academyConcepts.every(concept => !concept.body.includes('No alcanza con dar una definición'))).toBe(true);
   });
 });
 
