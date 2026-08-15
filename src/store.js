@@ -1,9 +1,9 @@
-import { attributes, combatSkills } from './data.js?v=29';
-import { attributeProgress, buildHabitSchedule, buildNutritionWeek, buildTrainingDay, buildTrainingPlan, calculateHardcorePenalty, calculateNutritionTargets, createDailyAssignment, effortProgression, generateDailyHabits, localDateKey, repetitionProgression, stageForDay, transactXp } from './engines.js?v=29';
-import { catalogById, exerciseCatalog, mealPresetCatalog } from './catalogs.js?v=29';
+import { attributes, combatSkills } from './data.js?v=30';
+import { attributeProgress, buildHabitSchedule, buildNutritionWeek, buildTrainingDay, buildTrainingPlan, calculateHardcorePenalty, calculateNutritionTargets, createDailyAssignment, effortProgression, generateDailyHabits, localDateKey, repetitionProgression, stageForDay, transactXp } from './engines.js?v=30';
+import { catalogById, exerciseCatalog, mealPresetCatalog } from './catalogs.js?v=30';
 
 const KEY = 'facu-owner-v1';
-const VERSION = 22;
+const VERSION = 23;
 const defaultAnswers = {
   sex: 'male', activity: 'light', goal: 'performance', routineType: 'full-body',
   planMode: 'normal',
@@ -57,7 +57,7 @@ export const initialState = () => {
     missions: [],
     training: {
       started: null, current: 0, selectedDay: weeklyPlan.findIndex(day => day.enabled), weeklyPlan,
-      exercises: weeklyPlan.find(day => day.enabled)?.exercises || [], history: [], sportHistory: [],
+      exercises: weeklyPlan.find(day => day.enabled)?.exercises || [], history: [], sportHistory: [], exerciseProgress: {},
       settings: { type: 'full-body', days: 3, duration: 50, equipment: 'Gimnasio completo', limitations: 'Ninguna', sportType: 'none', sportIntensity: 'moderate', sportCombination: 'adaptive' },
     },
     nutrition: {
@@ -70,7 +70,7 @@ export const initialState = () => {
     arena: { rating: 1000, wins: 0, losses: 0, deck: [1, 2, 3, 4], skills: combatSkills, history: [], battle: null, selectedMode: null, guild: { name: '', emblem: '◆', createdAt: 0 } },
     history: [],
     daily: { dateKey: '', dayName: '', assignedAt: 0, welcomeSeenDate: '', noticeSeenDate: '', recalibrations: 0, hasTraining: false, trainingTitle: '', closedDate: '', reflection: '' },
-    ui: { route: 'general', more: 'g30', theme: 'system', textSize:'normal', xpFeedback: null, attributeXpFeedback: null, arenaOverlay: false, arenaStage:'portal' },
+    ui: { route: 'general', more: 'g30', theme: 'system', textSize:'normal', trainingSection:'plan', trainingRankMuscle:'Todos', xpFeedback: null, attributeXpFeedback: null, arenaOverlay: false, arenaStage:'portal' },
   };
   state.plan.habitSchedule = buildHabitSchedule(state);
   state.plan.habitScheduleStage = stageForDay(state.g30.day);
@@ -91,7 +91,7 @@ export function migrateState(saved) {
     g30: { ...fresh.g30, ...saved.g30 },
     recommendations: { ...fresh.recommendations, ...saved.recommendations },
     plan: { ...fresh.plan, ...saved.plan, rewards: { ...fresh.plan.rewards, ...saved.plan?.rewards } },
-    training: { ...fresh.training, ...saved.training, settings: { ...fresh.training.settings, ...saved.training?.settings } },
+    training: { ...fresh.training, ...saved.training, exerciseProgress: { ...fresh.training.exerciseProgress, ...saved.training?.exerciseProgress }, settings: { ...fresh.training.settings, ...saved.training?.settings } },
     nutrition: { ...fresh.nutrition, ...saved.nutrition, settings: { ...fresh.nutrition.settings, ...saved.nutrition?.settings }, preferences: { ...fresh.nutrition.preferences, ...saved.nutrition?.preferences } },
     academy: { ...fresh.academy, ...saved.academy },
     arena: { ...fresh.arena, ...saved.arena, guild: { ...fresh.arena.guild, ...saved.arena?.guild } },
@@ -180,6 +180,11 @@ export function migrateState(saved) {
     merged.arena.deck=preserved.length>=3?preserved:fresh.arena.deck;
     merged.arena.battle=null;merged.arena.selectedMode=null;merged.ui.arenaStage='portal';
   }
+  if(oldVersion<23){
+    merged.training.exerciseProgress={...(saved.training?.exerciseProgress||{})};
+    merged.ui.trainingSection=['plan','ranking'].includes(merged.ui.trainingSection)?merged.ui.trainingSection:'plan';
+    merged.ui.trainingRankMuscle=merged.ui.trainingRankMuscle||'Todos';
+  }
   delete merged.checkin;
   if (!Array.isArray(merged.plan.habitSchedule) || merged.plan.habitSchedule.length !== 7) {
     merged.plan.habitSchedule = buildHabitSchedule(merged);
@@ -188,6 +193,7 @@ export function migrateState(saved) {
   if (!Array.isArray(merged.training.weeklyPlan) || merged.training.weeklyPlan.length !== 7) merged.training.weeklyPlan = fresh.training.weeklyPlan;
   if (!Array.isArray(merged.training.history)) merged.training.history = [];
   if (!Array.isArray(merged.training.sportHistory)) merged.training.sportHistory = [];
+  if (!merged.training.exerciseProgress || typeof merged.training.exerciseProgress !== 'object') merged.training.exerciseProgress = {};
   if (!Array.isArray(merged.nutrition.weeklyPlan) || merged.nutrition.weeklyPlan.length !== 7) merged.nutrition.weeklyPlan = fresh.nutrition.weeklyPlan;
   if (!Array.isArray(merged.nutrition.done)) merged.nutrition.done = [];
   if (!Array.isArray(merged.nutrition.favorites)) merged.nutrition.favorites = [];

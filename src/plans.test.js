@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { assessmentQuestions } from './assessment.js';
-import { advanceAttributeProgress, attributeForActivity, attributeXpRequirement, buildHabitSchedule, buildIntellectAssessment, buildNutritionWeek, buildShoppingList, buildTrainingDay, buildTrainingPlan, calculateFoodNutrition, calculateHardcorePenalty, calculateMealNutrition, calculateNutritionTargets, calibratedInitialLevel, createArenaBattle, createDailyAssignment, createWorkoutExercise, effortProgression, exerciseRestSeconds, formatMealIngredients, generateDailyHabits, generateDailyMissions, localDateKey, reconcileXpAward, repetitionProgression, resolveArenaTurn, scoreInitialAttributes, scoreIntellectAssessment, sportScheduleFromAnswers, transactXp } from './engines.js';
+import { advanceAttributeProgress, attributeForActivity, attributeXpRequirement, buildHabitSchedule, buildIntellectAssessment, buildNutritionWeek, buildShoppingList, buildTrainingDay, buildTrainingPlan, calculateFoodNutrition, calculateHardcorePenalty, calculateMealNutrition, calculateNutritionTargets, calibratedInitialLevel, createArenaBattle, createDailyAssignment, createWorkoutExercise, effortProgression, estimatedOneRepMax, exerciseRankSnapshot, exerciseRankThresholds, exerciseRestSeconds, formatMealIngredients, generateDailyHabits, generateDailyMissions, localDateKey, reconcileXpAward, registerExercisePerformance, repetitionProgression, resolveArenaTurn, scoreInitialAttributes, scoreIntellectAssessment, sportScheduleFromAnswers, transactXp } from './engines.js';
 import { exerciseCatalog, foodCatalog, habitCatalog, mealPresetCatalog } from './catalogs.js';
 import { academyConcepts, intellectRoutes } from './data.js';
 
@@ -94,6 +94,36 @@ describe('experiencia y contrato del plan', () => {
     expect(calculateHardcorePenalty(state).total).toBe(0);
     state.training.sportHistory = [];
     expect(calculateHardcorePenalty(state).total).toBe(100);
+  });
+});
+
+describe('ranking de ejercicios y evidencia física', () => {
+  const exercise = { id: 'bench-press', name: 'Press de banca', muscle: 'Pecho', type: 'compound' };
+
+  it('estima la fuerza, ordena nueve rangos y los calibra por peso corporal', () => {
+    expect(estimatedOneRepMax(100, 5)).toBe(116.7);
+    const light = exerciseRankThresholds(exercise, 60);
+    const heavy = exerciseRankThresholds(exercise, 90);
+    expect(light).toHaveLength(9);
+    expect(light.every((threshold, index) => index === 0 || threshold > light[index - 1])).toBe(true);
+    expect(heavy[0]).toBeGreaterThan(light[0]);
+  });
+
+  it('sólo registra récords explícitos y premia Físico sin entregar XP RPG', () => {
+    const first = registerExercisePerformance({}, exercise, { kg: 50, reps: 8 }, 75, 1);
+    expect(first).toMatchObject({ isRecord: true });
+    expect(first.attributeXp).toBeGreaterThan(0);
+    expect(first.progressMap[exercise.id]).toMatchObject({ bestWeight: 50, bestReps: 8, records: 1, updatedAt: 1 });
+    expect(first).not.toHaveProperty('xp');
+
+    const lower = registerExercisePerformance(first.progressMap, exercise, { kg: 40, reps: 8 }, 75, 2);
+    expect(lower).toMatchObject({ isRecord: false, attributeXp: 0 });
+    expect(lower.progressMap[exercise.id].records).toBe(1);
+
+    const record = registerExercisePerformance(first.progressMap, exercise, { kg: 60, reps: 8 }, 75, 3);
+    expect(record).toMatchObject({ isRecord: true });
+    expect(record.progressMap[exercise.id].records).toBe(2);
+    expect(exerciseRankSnapshot(exercise, record.progress, 75).best).toBeGreaterThan(first.after.best);
   });
 });
 

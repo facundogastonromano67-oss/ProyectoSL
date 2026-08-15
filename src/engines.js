@@ -1,5 +1,5 @@
-import { exerciseCatalog, foodCatalog, habitCatalog, catalogById, mealPresetsForSlot } from './catalogs.js?v=18';
-import { intellectAdaptiveQuestions, intellectCoreQuestions, intellectRoutes, sportCatalog } from './data.js?v=18';
+import { exerciseCatalog, foodCatalog, habitCatalog, catalogById, mealPresetsForSlot } from './catalogs.js?v=30';
+import { intellectAdaptiveQuestions, intellectCoreQuestions, intellectRoutes, sportCatalog } from './data.js?v=30';
 
 export function buildIntellectAssessment(preference = 'logic') {
   const selected = intellectRoutes[preference] ? preference : 'logic';
@@ -56,6 +56,60 @@ export function advanceAttributeProgress(level=1,xp=0,delta=0){
   if(nextLevel>=100){nextLevel=100;current=0;}
   const after=attributeProgress(nextLevel,current);
   return{before,after,level:after.level,xp:after.current,levelDelta:after.level-before.level};
+}
+
+export const exerciseRankTiers=[
+  {id:'wood',name:'Madera',emoji:'🪵',color:'#9b6a3d'},
+  {id:'bronze',name:'Bronce',emoji:'🥉',color:'#b77743'},
+  {id:'silver',name:'Plata',emoji:'🥈',color:'#aebbc7'},
+  {id:'gold',name:'Oro',emoji:'🥇',color:'#e2b84f'},
+  {id:'platinum',name:'Platino',emoji:'💠',color:'#69c8c7'},
+  {id:'diamond',name:'Diamante',emoji:'💎',color:'#6aa8f4'},
+  {id:'champion',name:'Campeón',emoji:'👑',color:'#9c7cf4'},
+  {id:'titan',name:'Titán',emoji:'🔥',color:'#e6655f'},
+  {id:'olympus',name:'Olimpo',emoji:'⚡',color:'#d7f2ff'},
+];
+
+export function estimatedOneRepMax(weight=0,reps=0){
+  const kg=Math.max(0,Number(weight)||0),safeReps=Math.max(1,Math.min(15,Math.round(Number(reps)||1)));
+  return Math.round(kg*(1+safeReps/30)*10)/10;
+}
+
+function exerciseBaseRatio(exercise={}){
+  if(exercise.id==='deadlift')return .30;
+  if(exercise.id==='back-squat'||exercise.id==='leg-press')return .25;
+  if(exercise.id==='bench-press')return .20;
+  if(exercise.muscle==='Piernas'&&exercise.type==='compound')return .20;
+  if(exercise.muscle==='Espalda'&&exercise.type==='compound')return .18;
+  if(exercise.muscle==='Pecho'&&exercise.type==='compound')return .16;
+  if(exercise.muscle==='Hombros'&&exercise.type==='compound')return .12;
+  if(exercise.type==='compound')return .12;
+  if(exercise.type==='isolation')return .04;
+  return .06;
+}
+
+export function exerciseRankThresholds(exercise={},bodyWeight=75){
+  const safeWeight=Math.max(35,Number(bodyWeight)||75),multipliers=[1,2,3,4,5,6,7.2,8.5,10],base=exerciseBaseRatio(exercise);
+  return multipliers.map(multiplier=>Math.round(safeWeight*base*multiplier*2)/2);
+}
+
+export function exerciseRankSnapshot(exercise={},progress={},bodyWeight=75){
+  const best=Math.max(0,Number(progress.bestEstimated1RM)||0),thresholds=exerciseRankThresholds(exercise,bodyWeight);
+  let index=-1;
+  thresholds.forEach((threshold,tierIndex)=>{if(best>=threshold)index=tierIndex;});
+  const tier=index>=0?exerciseRankTiers[index]:{id:'unranked',name:'Sin rango',emoji:'◇',color:'#668099'};
+  const nextIndex=Math.min(exerciseRankTiers.length-1,index+1),nextTier=index>=exerciseRankTiers.length-1?null:exerciseRankTiers[nextIndex],nextThreshold=nextTier?thresholds[nextIndex]:thresholds.at(-1);
+  const previousThreshold=index>=0?thresholds[index]:0,span=Math.max(1,nextThreshold-previousThreshold),percent=index>=exerciseRankTiers.length-1?100:Math.max(0,Math.min(100,Math.round((best-previousThreshold)/span*100)));
+  return{index,tier,nextTier,nextThreshold,thresholds,best,percent};
+}
+
+export function registerExercisePerformance(progressMap={},exercise={},set={},bodyWeight=75,at=Date.now()){
+  const current={...(progressMap?.[exercise.id]||{})},estimated=estimatedOneRepMax(set.kg,set.reps),before=exerciseRankSnapshot(exercise,current,bodyWeight);
+  if(!exercise.id||estimated<=0||estimated<=Number(current.bestEstimated1RM||0))return{progressMap:{...(progressMap||{})},progress:current,before,after:before,isRecord:false,rankUp:false,attributeXp:0};
+  const progress={...current,exerciseId:exercise.id,bestEstimated1RM:estimated,bestWeight:Number(set.kg)||0,bestReps:Number(set.reps)||0,records:(Number(current.records)||0)+1,updatedAt:at};
+  const after=exerciseRankSnapshot(exercise,progress,bodyWeight),rankDelta=Math.max(0,after.index-before.index),firstRecord=!current.bestEstimated1RM,improvement=firstRecord?0:Math.round((estimated/Math.max(1,Number(current.bestEstimated1RM))-1)*100);
+  const attributeXp=Math.max(4,Math.min(16,4+improvement))+Math.max(0,rankDelta)*12;
+  return{progressMap:{...(progressMap||{}),[exercise.id]:progress},progress,before,after,isRecord:true,rankUp:after.index>before.index,rankDelta,attributeXp};
 }
 
 export function scoreInitialAttributes({intellectReport,physical={},evidence={}}={}){

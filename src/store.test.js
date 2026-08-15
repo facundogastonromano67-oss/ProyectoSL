@@ -26,6 +26,9 @@ describe('migración defensiva del estado', () => {
     expect(migrated.profile.name).toBe('FACU');
     expect(migrated.training.settings.duration).toBe(40);
     expect(migrated.training.exercises.length).toBeGreaterThan(0);
+    expect(migrated.training.exerciseProgress).toEqual({});
+    expect(migrated.ui.trainingSection).toBe('plan');
+    expect(migrated.ui.trainingRankMuscle).toBe('Todos');
     expect(migrated.nutrition.meals.length).toBeGreaterThan(0);
     expect(migrated.arena.skills.length).toBe(12);
     expect(migrated.notepad.content).toContain('Primera nota');

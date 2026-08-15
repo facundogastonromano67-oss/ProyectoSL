@@ -1,4 +1,4 @@
-const CACHE = 'facu-owner-v31-project-g30-awakening';
+const CACHE = 'facu-owner-v34-visual-habits-exercise-ranking';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', event => {
