@@ -2,9 +2,11 @@
 
 Aplicación personal offline-first para progreso RPG, G30, tareas, hábitos, entrenamiento, nutrición, Academia, habilidades reales y Arena PvE.
 
-## Versión visual Solo2 (V20)
+## Versión visual Solo2 (V22)
 
 La interfaz activa usa directamente el sistema visual de `sololeveling2`: encabezado, navegación inferior, portada, colores, jerarquía y división de tarjetas. Debajo conserva el motor completo de G30 (`engines.js`), el estado persistente (`store.js`) y todos los flujos de evaluación, planes, XP, entrenamiento, nutrición, Academia, perfil, tienda y Arena.
+
+La versión V22 incorpora ilustraciones animadas individuales para los hábitos, una biblioteca visual verificada para los ejercicios y un ranking limitado a la rutina vigente. Cada ejercicio del ranking permite desplegar un registro de peso y repeticiones que calcula el rango a partir de la marca estimada.
 
 ## Inicio
 
