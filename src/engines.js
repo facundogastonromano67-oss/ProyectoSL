@@ -319,21 +319,29 @@ const arenaBoosts = [
   { id: 'heal', emoji: '💚', name: 'Recuperación', detail: 'Recupera 24 puntos de vida' },
 ];
 
+export const arenaAffinityRules={force:'instinct',instinct:'strategy',strategy:'guard',guard:'force'};
+const arenaAffinityLabels={force:'Fuerza',guard:'Guardia',strategy:'Estrategia',instinct:'Instinto'};
+const arenaAffinityOrder=Object.keys(arenaAffinityRules);
+
 export function createArenaBattle(state, mode = 'system', roll = .5) {
   if (!['system', 'pvp'].includes(mode)) return null;
   const rating = Number(state?.arena?.rating) || 1000;
   const rivalNames = mode === 'pvp' ? ['Cazador Carmesí', 'Centinela Nocturno', 'Monarca Errante'] : ['Guardián del Sistema', 'Bestia de Prueba', 'Caballero de las Sombras'];
   const enemyPower = Math.round(13 + rating / 160 + roll * 5);
   const activeSkills=(state?.arena?.deck||[]).map(id=>state?.arena?.skills?.find(skill=>skill.id===id)).filter(Boolean);
+  const enemyAffinity=arenaAffinityOrder[Math.min(arenaAffinityOrder.length-1,Math.floor(roll*arenaAffinityOrder.length))];
   return {
     id: `battle-${Date.now()}`, mode, status: 'active', round: 1,
     playerHp: 100, enemyHp: 100, enemyPower,
     enemyName: rivalNames[Math.min(rivalNames.length - 1, Math.floor(roll * rivalNames.length))],
-    boosts: arenaBoosts.map((boost,index) => ({ ...boost, unlocked: false, used: false, gameIndex:index })),
-    skillUses:Object.fromEntries(activeSkills.map(skill=>[skill.id,skill.power>=16?1:2])),
+    enemyAffinity,enemyAffinityLabel:arenaAffinityLabels[enemyAffinity],
+    boosts: arenaBoosts.map((boost,index) => ({ ...boost, unlocked: false, used: false, attempted:false, failed:false, gameIndex:index })),
+    skillUses:Object.fromEntries(activeSkills.map(skill=>[skill.id,Math.max(1,Number(skill.uses)||(Number(skill.power)>=16?1:2))])),
+    skillBonuses:Object.fromEntries(activeSkills.map(skill=>[skill.id,{active:(Number(state?.attributeLevels?.[skill.attribute])||1)>=Number(skill.requiredLevel||1),passive:skill.passive||'',attribute:skill.attribute,requiredLevel:Number(skill.requiredLevel||1)}])),
+    playerBuffs:{damageTurns:0,damageMultiplier:1,enemyWeakTurns:0},
     turnLimit:8,
     selectedBoost: null,
-    log: [`El portal se cerró. ${rivalNames[Math.min(rivalNames.length - 1, Math.floor(roll * rivalNames.length))]} aceptó el combate.`, 'Superá los desafíos para desbloquear boosts de un solo uso.'],
+    log: [`El portal se cerró. ${rivalNames[Math.min(rivalNames.length - 1, Math.floor(roll * rivalNames.length))]} aceptó el combate.`, `El rival prepara ${arenaAffinityLabels[enemyAffinity]}. Elegí una afinidad que la supere.`, 'Cada desafío de boost permite un solo intento.'],
   };
 }
 
@@ -347,14 +355,29 @@ export function resolveArenaTurn(battle, skill, boostId = null, roll = .5) {
   next.skillUses=next.skillUses||{};
   next.skillUses[usageKey]=remaining-1;
   const boost = next.boosts.find(item => item.id === boostId && item.unlocked && !item.used);
-  let attackMultiplier = 1, defenseMultiplier = 1;
-  if (boost?.id === 'fury') attackMultiplier = 1.45;
-  if (boost?.id === 'shield') defenseMultiplier = .3;
+  const playerAffinity=skill.affinity||'force',enemyAffinity=next.enemyAffinity||'force';
+  const advantage=arenaAffinityRules[playerAffinity]===enemyAffinity,disadvantage=arenaAffinityRules[enemyAffinity]===playerAffinity;
+  const matchup=advantage?'advantage':disadvantage?'disadvantage':'neutral',bonus=next.skillBonuses?.[usageKey];
+  next.playerBuffs=next.playerBuffs||{damageTurns:0,damageMultiplier:1,enemyWeakTurns:0};
+  let attackMultiplier = advantage ? 1.3 : disadvantage ? .78 : 1;
+  let defenseMultiplier = disadvantage ? 1.22 : advantage ? .88 : 1;
+  if(next.playerBuffs.damageTurns>0){attackMultiplier*=Number(next.playerBuffs.damageMultiplier)||1.1;next.playerBuffs.damageTurns-=1;if(!next.playerBuffs.damageTurns)next.playerBuffs.damageMultiplier=1;}
+  if(next.playerBuffs.enemyWeakTurns>0){defenseMultiplier*=.8;next.playerBuffs.enemyWeakTurns-=1;}
+  if(bonus?.active&&bonus.passive==='fortress')defenseMultiplier*=.85;
+  if(bonus?.active&&bonus.passive==='advantage'&&advantage)attackMultiplier*=1.15;
+  if(bonus?.active&&bonus.passive==='evasion')defenseMultiplier*=.85;
+  if(bonus?.active&&bonus.passive==='execution'&&advantage)attackMultiplier*=1.2;
+  if(bonus?.active&&bonus.passive==='ironbody')defenseMultiplier*=.75;
+  if(bonus?.active&&bonus.passive==='presence')next.playerBuffs.enemyWeakTurns=3;
+  if (boost?.id === 'fury') attackMultiplier *= 1.45;
+  if (boost?.id === 'shield') defenseMultiplier *= .3;
   if (boost?.id === 'heal') next.playerHp = Math.min(100, next.playerHp + 24);
   if (boost) boost.used = true;
   const damage = Math.max(7, Math.round((Number(skill.power) + 8 + roll * 9) * attackMultiplier));
   next.enemyHp = Math.max(0, next.enemyHp - damage);
-  next.log.unshift(`${skill.name} causó ${damage} de daño${boost ? ` con ${boost.name}` : ''}.`);
+  next.lastAction={id:`action-${Date.now()}-${next.round}`,skillName:skill.name,skillAffinity:playerAffinity,enemyAffinity,matchup,damage,retaliation:0,at:Date.now()};
+  next.log.unshift(`${skill.name} causó ${damage} de daño${boost ? ` con ${boost.name}` : ''}${advantage?' · VENTAJA DE AFINIDAD':disadvantage?' · AFINIDAD DESFAVORABLE':''}.`);
+  if(bonus?.active&&bonus.passive==='strategist'){next.playerBuffs.damageTurns=3;next.playerBuffs.damageMultiplier=1.1;next.log.unshift('El Estratega activó +10% de daño para los próximos 3 ataques.');}
   if (next.enemyHp <= 0) {
     next.status = 'victory';
     next.log.unshift('Victoria confirmada por el Sistema.');
@@ -363,7 +386,10 @@ export function resolveArenaTurn(battle, skill, boostId = null, roll = .5) {
   const retaliation = Math.max(5, Math.round((next.enemyPower + (1 - roll) * 8) * defenseMultiplier));
   next.playerHp = Math.max(0, next.playerHp - retaliation);
   next.log.unshift(`${next.enemyName} respondió con ${retaliation} de daño.`);
+  next.lastAction.retaliation=retaliation;
   next.round += 1;
+  next.enemyAffinity=arenaAffinityOrder[(Math.floor(roll*arenaAffinityOrder.length)+next.round)%arenaAffinityOrder.length];
+  next.enemyAffinityLabel=arenaAffinityLabels[next.enemyAffinity];
   next.selectedBoost = null;
   if (next.playerHp <= 0) {
     next.status = 'defeat';

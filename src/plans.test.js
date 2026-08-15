@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { assessmentQuestions } from './assessment.js';
 import { advanceAttributeProgress, attributeForActivity, attributeXpRequirement, buildHabitSchedule, buildIntellectAssessment, buildNutritionWeek, buildShoppingList, buildTrainingDay, buildTrainingPlan, calculateFoodNutrition, calculateHardcorePenalty, calculateMealNutrition, calculateNutritionTargets, calibratedInitialLevel, createArenaBattle, createDailyAssignment, createWorkoutExercise, effortProgression, exerciseRestSeconds, formatMealIngredients, generateDailyHabits, generateDailyMissions, localDateKey, reconcileXpAward, repetitionProgression, resolveArenaTurn, scoreInitialAttributes, scoreIntellectAssessment, sportScheduleFromAnswers, transactXp } from './engines.js';
 import { exerciseCatalog, foodCatalog, habitCatalog, mealPresetCatalog } from './catalogs.js';
-import { intellectRoutes } from './data.js';
+import { academyConcepts, intellectRoutes } from './data.js';
 
 describe('evaluación guiada', () => {
   it('incluye hábitos dentro del cuestionario guiado', () => {
@@ -40,6 +40,14 @@ describe('evaluación guiada', () => {
     expect(attributeXpRequirement(80)).toBeGreaterThan(attributeXpRequirement(46));
     expect(advanceAttributeProgress(46,0,attributeXpRequirement(46))).toMatchObject({level:47,xp:0});
     expect(scoreInitialAttributes({intellectReport:{initialLevel:1},physical:{pushups:0,squats:0,plank:0,km:40},evidence:{}})).toEqual({Intelecto:1,Carisma:1,Rendimiento:1,Físico:1});
+  });
+});
+
+describe('Academia ampliada', () => {
+  it('ofrece una lectura de al menos 200 palabras por tema', () => {
+    const wordCount = text => String(text).trim().split(/\s+/).filter(Boolean).length;
+    expect(academyConcepts.length).toBeGreaterThan(10);
+    expect(academyConcepts.every(concept => wordCount(concept.body) >= 200)).toBe(true);
   });
 });
 

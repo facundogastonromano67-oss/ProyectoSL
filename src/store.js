@@ -1,9 +1,9 @@
-import { attributes, combatSkills } from './data.js?v=27';
-import { attributeProgress, buildHabitSchedule, buildNutritionWeek, buildTrainingDay, buildTrainingPlan, calculateHardcorePenalty, calculateNutritionTargets, createDailyAssignment, effortProgression, generateDailyHabits, localDateKey, repetitionProgression, stageForDay, transactXp } from './engines.js?v=27';
-import { catalogById, exerciseCatalog, mealPresetCatalog } from './catalogs.js?v=27';
+import { attributes, combatSkills } from './data.js?v=28';
+import { attributeProgress, buildHabitSchedule, buildNutritionWeek, buildTrainingDay, buildTrainingPlan, calculateHardcorePenalty, calculateNutritionTargets, createDailyAssignment, effortProgression, generateDailyHabits, localDateKey, repetitionProgression, stageForDay, transactXp } from './engines.js?v=28';
+import { catalogById, exerciseCatalog, mealPresetCatalog } from './catalogs.js?v=28';
 
 const KEY = 'facu-owner-v1';
-const VERSION = 20;
+const VERSION = 21;
 const defaultAnswers = {
   sex: 'male', activity: 'light', goal: 'performance', routineType: 'full-body',
   planMode: 'normal',
@@ -67,7 +67,7 @@ export const initialState = () => {
       settings: { calories: targets.calories, protein: targets.protein, carbs: targets.carbs, fat: targets.fat, count: 4, budget: 'Medio' },
     },
     academy: { completed: [], quizScores: {} },
-    arena: { rating: 1000, wins: 0, losses: 0, deck: [1, 2, 3, 4, 5], skills: combatSkills, history: [], battle: null, selectedMode: null, guild: { name: '', emblem: '◆', createdAt: 0 } },
+    arena: { rating: 1000, wins: 0, losses: 0, deck: [1, 2, 3, 4], skills: combatSkills, history: [], battle: null, selectedMode: null, guild: { name: '', emblem: '◆', createdAt: 0 } },
     history: [],
     daily: { dateKey: '', dayName: '', assignedAt: 0, welcomeSeenDate: '', noticeSeenDate: '', recalibrations: 0, hasTraining: false, trainingTitle: '', closedDate: '', reflection: '' },
     ui: { route: 'general', more: 'g30', theme: 'system', xpFeedback: null, attributeXpFeedback: null, arenaOverlay: false, arenaStage:'portal' },
@@ -172,6 +172,12 @@ export function migrateState(saved) {
   if(oldVersion<20){
     merged.missions.forEach(mission=>{mission.status=mission.status==='done'?'done':mission.status==='partial'?'partial':['missed','na'].includes(mission.status)?'missed':'open';});
     merged.habits.forEach(habit=>{habit.status=habit.done?'done':habit.status==='partial'?'partial':habit.status==='missed'?'missed':'open';habit.done=habit.status==='done';});
+    merged.arena.battle=null;merged.arena.selectedMode=null;merged.ui.arenaStage='portal';
+  }
+  if(oldVersion<21){
+    const validIds=new Set(combatSkills.map(skill=>skill.id)),preserved=(merged.arena.deck||[]).filter(id=>validIds.has(id)).slice(0,4);
+    merged.arena.skills=structuredClone(combatSkills);
+    merged.arena.deck=preserved.length>=3?preserved:fresh.arena.deck;
     merged.arena.battle=null;merged.arena.selectedMode=null;merged.ui.arenaStage='portal';
   }
   delete merged.checkin;

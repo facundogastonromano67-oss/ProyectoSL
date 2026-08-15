@@ -9,7 +9,18 @@ export const meals=[
  {id:'lunch',slot:'Almuerzo',name:'Bowl de pollo, arroz y vegetales',kcal:690,p:52,c:78,f:18,img:'https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=900&q=80',ingredients:'180 g pollo, 100 g arroz en crudo, brócoli, zanahoria, oliva',steps:'Cociná el arroz. Dorá el pollo. Salteá vegetales y armá el bowl.'},
  {id:'snack',slot:'Merienda',name:'Tostadas con huevo y palta',kcal:410,p:22,c:38,f:20,img:'https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&fit=crop&w=900&q=80',ingredients:'2 tostadas integrales, 2 huevos, 1/2 palta, tomate',steps:'Tostá el pan, cociná los huevos y montá con palta y tomate.'},
  {id:'dinner',slot:'Cena',name:'Salmón con batata y verdes',kcal:620,p:44,c:54,f:25,img:'https://images.unsplash.com/photo-1467003909585-2f8a72700288?auto=format&fit=crop&w=900&q=80',ingredients:'180 g salmón, 250 g batata, hojas verdes, limón',steps:'Horneá la batata 30 min. Cociná el salmón 10–12 min y serví con verdes.'}];
-const academyLesson=(title,description,points,example,action,caution,minutes=6)=>({title,description,points,example,action,caution,minutes});
+const academyLesson=(title,description,points,example,action,caution,minutes=6)=>{
+ const body=`${description} Para usar este concepto de verdad conviene separar la idea general de su aplicación. No alcanza con memorizar una definición: necesitás reconocer qué variable estás observando, por qué importa y qué decisión concreta puede cambiar. En este tema, el objetivo no es buscar una regla perfecta sino construir un criterio que puedas repetir, registrar y corregir con el tiempo.
+
+El primer principio es este: ${points[0]} El segundo completa el panorama: ${points[1]} Finalmente, ${points[2]} Estas tres ideas funcionan juntas. Si aislás una sola, podés terminar tomando decisiones apresuradas. En cambio, cuando mirás el conjunto podés distinguir una dificultad normal de una señal que realmente pide modificar el plan. Registrar lo ocurrido también evita depender de la memoria o de la sensación del momento.
+
+Llevado a una situación cotidiana: ${example} El valor del ejemplo no está en copiarlo literalmente, sino en entender la lógica que contiene. Observá el contexto, elegí una medida sencilla y compará el resultado con una referencia anterior. Si algo mejora, mantenelo el tiempo suficiente para confirmarlo. Si empeora, cambiá una sola variable y volvé a observar antes de sacar conclusiones.
+
+Tu práctica para hoy es concreta: ${action} Hacelo de una forma que deje evidencia, aunque sea una nota breve, un registro de números o una decisión escrita. Esa evidencia convierte una buena intención en aprendizaje. Al revisar, preguntate qué esperabas, qué ocurrió y cuál sería el ajuste mínimo razonable para la próxima vez.
+
+Una precaución importante: ${caution} Progresar no significa ignorar señales de riesgo ni forzar una respuesta para cumplir con el plan. El mejor sistema es el que puede sostenerse, adaptarse y ayudarte a decidir con más claridad. Usá esta clase como una guía práctica y, cuando el tema exceda tu experiencia o involucre una condición de salud, buscá acompañamiento profesional.`;
+ return{title,description,points,example,action,caution,minutes,body};
+};
 
 export const academy=[
  {id:'training',title:'Entrenamiento desde cero',skill:'Fuerza',library:'training',quiz:{prompt:'¿Qué decisión permite progresar con mayor seguridad?',options:[['Cambiar ejercicios y cargas todas las semanas',false],['Registrar técnica, repeticiones y esfuerzo y ajustar una variable',true],['Llegar al fallo en cada serie',false]]},lessons:[
@@ -49,7 +60,20 @@ export const academyImageLibraries={
 export const academyConcepts=academy.flatMap((course,courseIndex)=>course.lessons.map((lesson,lessonIndex)=>({
   id:`${course.id}-${lessonIndex}`,courseId:course.id,courseTitle:course.title,...lesson,library:course.library,imageIndex:lessonIndex,
 })));
-export const combatSkills=Array.from({length:28},(_,i)=>({id:i+1,name:['Corte umbral','Guardia espectral','Lectura táctica','Pulso de control'][i%4]+' '+(Math.floor(i/4)+1),type:['Ataque','Defensa','Táctica','Control'][i%4],power:8+(i%7)*2,unlocked:i<8}));
+export const combatSkills=[
+ {id:1,emoji:'⚔️',name:'Corte frontal',type:'Ataque',affinity:'force',affinityLabel:'Fuerza',power:12,uses:2,attribute:'Físico',requiredLevel:1,pro:'Supera a Instinto',contra:'Pierde ante Guardia',unlocked:true},
+ {id:2,emoji:'🛡️',name:'Guardia de hierro',type:'Defensa',affinity:'guard',affinityLabel:'Guardia',power:10,uses:2,attribute:'Rendimiento',requiredLevel:1,pro:'Supera a Fuerza',contra:'Pierde ante Estrategia',unlocked:true},
+ {id:3,emoji:'♟️',name:'Lectura táctica',type:'Táctica',affinity:'strategy',affinityLabel:'Estrategia',power:11,uses:2,attribute:'Intelecto',requiredLevel:1,pro:'Supera a Guardia',contra:'Pierde ante Instinto',unlocked:true},
+ {id:4,emoji:'⚡',name:'Paso relámpago',type:'Control',affinity:'instinct',affinityLabel:'Instinto',power:11,uses:2,attribute:'Carisma',requiredLevel:1,pro:'Supera a Estrategia',contra:'Pierde ante Fuerza',unlocked:true},
+ {id:5,emoji:'💥',name:'Ruptura sísmica',type:'Ataque',affinity:'force',affinityLabel:'Fuerza',power:17,uses:1,attribute:'Físico',requiredLevel:25,pro:'Daño alto contra Instinto',contra:'Un solo uso · débil ante Guardia',unlocked:true},
+ {id:6,emoji:'🏰',name:'Bastión constante',type:'Defensa',affinity:'guard',affinityLabel:'Guardia',power:14,uses:2,attribute:'Rendimiento',requiredLevel:25,pro:'Reduce 15% la respuesta rival',contra:'Daño moderado · débil ante Estrategia',passive:'fortress',unlocked:true},
+ {id:7,emoji:'🧭',name:'Anticipación',type:'Táctica',affinity:'strategy',affinityLabel:'Estrategia',power:15,uses:2,attribute:'Intelecto',requiredLevel:25,pro:'Amplifica la ventaja táctica',contra:'Débil ante Instinto',passive:'advantage',unlocked:true},
+ {id:8,emoji:'🦅',name:'Instinto cazador',type:'Control',affinity:'instinct',affinityLabel:'Instinto',power:15,uses:2,attribute:'Carisma',requiredLevel:25,pro:'Evita parte del contraataque',contra:'Débil ante Fuerza',passive:'evasion',unlocked:true},
+ {id:9,emoji:'🧠',name:'El Estratega',type:'Especial',affinity:'strategy',affinityLabel:'Estrategia',power:16,uses:1,attribute:'Intelecto',requiredLevel:70,pro:'+10% de daño durante 3 ataques',contra:'Un solo uso · débil ante Instinto',passive:'strategist',unlocked:true},
+ {id:10,emoji:'👑',name:'Presencia dominante',type:'Especial',affinity:'instinct',affinityLabel:'Instinto',power:16,uses:1,attribute:'Carisma',requiredLevel:70,pro:'Reduce 20% el poder rival por 3 turnos',contra:'Un solo uso · débil ante Fuerza',passive:'presence',unlocked:true},
+ {id:11,emoji:'🔥',name:'El Ejecutor',type:'Especial',affinity:'force',affinityLabel:'Fuerza',power:19,uses:1,attribute:'Rendimiento',requiredLevel:70,pro:'+20% de daño si tenés ventaja',contra:'Un solo uso · débil ante Guardia',passive:'execution',unlocked:true},
+ {id:12,emoji:'🦾',name:'Cuerpo impenetrable',type:'Especial',affinity:'guard',affinityLabel:'Guardia',power:17,uses:1,attribute:'Físico',requiredLevel:70,pro:'Reduce 25% del siguiente daño',contra:'Un solo uso · débil ante Estrategia',passive:'ironbody',unlocked:true},
+];
 export const minigames=['Memoria de runas','Reflejo relámpago','Cálculo veloz','Foco sostenido','Tiro preciso','Decisión táctica','Secuencia sombra','Reacción dual','Patrón oculto','Pulso estable'];
 export const avatarPresets = [
   {id:'shadow',emoji:'🥷',name:'Cazador sombra',colors:['#101d30','#376fb3']},

@@ -27,7 +27,7 @@ describe('migración defensiva del estado', () => {
     expect(migrated.training.settings.duration).toBe(40);
     expect(migrated.training.exercises.length).toBeGreaterThan(0);
     expect(migrated.nutrition.meals.length).toBeGreaterThan(0);
-    expect(migrated.arena.skills.length).toBe(28);
+    expect(migrated.arena.skills.length).toBe(12);
     expect(migrated.notepad.content).toContain('Primera nota');
     expect(migrated.checkin).toBeUndefined();
     expect(migrated.plan.habitSchedule).toHaveLength(7);
